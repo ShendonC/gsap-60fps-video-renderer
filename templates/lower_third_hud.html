@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GSAP 60fps Lower-Third HUD Demo</title>
+  <script>
+    (() => {
+      window.__virtualTimeMs = 0;
+      const BASE_EPOCH_MS = 1700000000000;
+      performance.now = () => window.__virtualTimeMs;
+      Date.now = () => BASE_EPOCH_MS + window.__virtualTimeMs;
+      window.__rafCallbacks = [];
+      window.requestAnimationFrame = (cb) => {
+        window.__rafCallbacks.push(cb);
+        return window.__rafCallbacks.length;
+      };
+      window.__seekToFrame = (frameIndex, fps = 60) => {
+        const timeSec = frameIndex / fps;
+        window.__virtualTimeMs = timeSec * 1000.0;
+        if (window.gsap && window.gsap.globalTimeline) {
+          window.gsap.globalTimeline.time(timeSec);
+        }
+        if (typeof window.__onVirtualFrame === "function") {
+          window.__onVirtualFrame(frameIndex, timeSec, fps);
+        }
+        const pending = window.__rafCallbacks.splice(0, window.__rafCallbacks.length);
+        for (const fn of pending) {
+          fn(window.__virtualTimeMs);
+        }
+        return { frameIndex, timeSec, fps };
+      };
+    })();
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: #0B1120;
+      font-family: "Inter", "Segoe UI", system-ui, sans-serif;
+      color: #F8FAFC;
+    }
+    .stage {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 120px;
+    }
+    .hud {
+      width: 1240px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 2px solid rgba(148, 163, 184, 0.25);
+      border-left: 8px solid #10B981;
+      border-radius: 18px;
+      padding: 28px 36px;
+      opacity: 0;
+      transform: translateY(24px) scale(0.86);
+    }
+    .headline { font-size: 52px; font-weight: 800; line-height: 1.1; }
+    .subheadline { margin-top: 10px; font-size: 24px; color: #CBD5E1; letter-spacing: 0.04em; }
+  </style>
+</head>
+<body>
+  <main class="stage">
+    <section id="hud" class="hud">
+      <h1 id="headline" class="headline">THROUGHPUT UP 3.4X</h1>
+      <p id="subheadline" class="subheadline">DETERMINISTIC 60FPS VIRTUAL-TIME PIPELINE</p>
+    </section>
+  </main>
+  <script>
+    if (window.gsap) {
+      const tl = window.gsap.timeline({ paused: true });
+      tl.to("#hud", { opacity: 1, y: 0, scale: 1.0, duration: 0.1, ease: "back.out(1.7)" }, 0.0);
+      tl.to("#hud", { opacity: 0, y: 10, duration: 0.08, ease: "power2.in" }, 2.9);
+      window.__onVirtualFrame = (_, timeSec) => tl.time(timeSec, false);
+    }
+  </script>
+</body>
+</html>

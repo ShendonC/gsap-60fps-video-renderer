@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "gsap-60fps-video-renderer"
+version = "1.0.0"
+description = "Deterministic virtual-time 60fps HTML5/GSAP-to-MP4 motion rendering framework with cubic-bezier spring physics and raw RGBA FFmpeg piping."
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.10"
+authors = [
+  {name = "ShendonC"}
+]
+keywords = ["gsap", "html5", "motion-graphics", "60fps", "ffmpeg", "video-rendering", "virtual-time"]
+classifiers = [
+  "Development Status :: 5 - Production/Stable",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Topic :: Multimedia :: Video",
+]
+
+[project.optional-dependencies]
+browser = ["playwright>=1.45", "Pillow>=10.0"]
+
+[project.scripts]
+gsap-60fps-renderer = "gsap_60fps_renderer.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["gsap_60fps_renderer*"]
